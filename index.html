@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceFlow | Pro Community</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0a0f1e; color: #f8fafc; margin: 0; overflow-x: hidden; padding-bottom: 110px; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .btn-gradient { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+        .btn-mp { background: #009ee3; transition: all 0.3s; }
+        .btn-mp:hover { background: #0087c2; transform: translateY(-2px); }
+        .page { transition: opacity 0.3s ease; display: none; opacity: 0; }
+        .active-page { display: block; opacity: 1; }
+        .progress-bar { height: 8px; border-radius: 10px; background: rgba(255,255,255,0.05); overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; transition: width 1s ease; }
+        .nav-item { transition: all 0.3s; color: #64748b; font-size: 16px; flex: 1; display: flex; flex-direction: column; align-items: center; }
+        .nav-item.active { color: #818cf8; transform: translateY(-3px); }
+        .nav-label { font-size: 7px; font-weight: 700; text-transform: uppercase; margin-top: 4px; }
+        .calc-btn { padding: 1rem; border-radius: 0.75rem; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); font-weight: bold; transition: all 0.2s; }
+    </style>
+</head>
+<body>
+
+    <main id="auth-screen" class="active-page fixed inset-0 z-[100] bg-[#0a0f1e] flex items-center justify-center p-6">
+        <div class="glass w-full max-w-md rounded-[2.5rem] p-10 text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 btn-gradient rounded-2xl mb-6"><i class="fas fa-fingerprint text-2xl text-white"></i></div>
+            <h1 id="auth-title" class="text-2xl font-bold mb-8 text-white">Bem-vindo</h1>
+            <form id="form-auth" class="space-y-4 text-left">
+                <input type="text" id="user-input" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 outline-none" placeholder="Usuário">
+                <input type="password" id="pass-input" required class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 outline-none" placeholder="Senha">
+                <button type="submit" class="w-full btn-gradient py-4 rounded-2xl font-bold">Entrar</button>
+            </form>
+            <button onclick="tryBiometricLogin()" class="mt-8 text-indigo-400"><i class="fas fa-fingerprint text-4xl"></i></button>
+            <button onclick="toggleMode()" id="btn-toggle" class="mt-6 text-xs text-gray-500 block w-full">Criar conta</button>
+        </div>
+    </main>
+
+    <div id="app-screen" class="hidden">
+        <header class="max-w-3xl mx-auto p-6 flex justify-between items-center">
+            <div>
+                <h2 class="text-xl font-bold text-white"><span id="user-logged" class="text-indigo-400"></span></h2>
+                <p id="bio-status" class="text-[9px] tracking-widest uppercase"></p>
+            </div>
+            <button onclick="openSettings()" class="glass h-12 w-12 rounded-2xl flex items-center justify-center text-gray-400"><i class="fas fa-cog"></i></button>
+        </header>
+
+        <div id="calc-container" class="hidden max-w-3xl mx-auto px-6 mb-8">
+            <div class="glass p-6 rounded-[2.5rem] border-indigo-500/30">
+                <div class="flex justify-between items-center mb-4 px-2">
+                    <span class="text-[10px] font-bold text-indigo-400 uppercase">Calculadora</span>
+                    <button onclick="toggleCalc()" class="text-gray-500 text-xs">Fechar</button>
+                </div>
+                <div class="bg-black/20 p-4 rounded-xl text-right text-2xl font-bold mb-4 h-16 flex items-center justify-end overflow-hidden" id="calc-display">0</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="calcClear()" class="calc-btn text-red-400">C</button>
+                    <button onclick="calcDel()" class="calc-btn text-gray-400">←</button>
+                    <button onclick="calcIn('/')" class="calc-btn text-indigo-400">÷</button>
+                    <button onclick="calcIn('*')" class="calc-btn text-indigo-400">×</button>
+                    <button onclick="calcIn('7')" class="calc-btn">7</button>
+                    <button onclick="calcIn('8')" class="calc-btn">8</button>
+                    <button onclick="calcIn('9')" class="calc-btn">9</button>
+                    <button onclick="calcIn('-')" class="calc-btn text-indigo-400">-</button>
+                    <button onclick="calcIn('4')" class="calc-btn">4</button>
+                    <button onclick="calcIn('5')" class="calc-btn">5</button>
+                    <button onclick="calcIn('6')" class="calc-btn">6</button>
+                    <button onclick="calcIn('+')" class="calc-btn text-indigo-400">+</button>
+                    <button onclick="calcIn('1')" class="calc-btn">1</button>
+                    <button onclick="calcIn('2')" class="calc-btn">2</button>
+                    <button onclick="calcIn('3')" class="calc-btn">3</button>
+                    <button onclick="calcRes()" class="calc-btn btn-gradient row-span-2">=</button>
+                    <button onclick="calcIn('0')" class="calc-btn col-span-2">0</button>
+                    <button onclick="calcIn('.')" class="calc-btn">.</button>
+                </div>
+            </div>
+        </div>
+
+        <section id="tab-dash" class="page active-page max-w-3xl mx-auto px-6">
+            <div class="bg-indigo-600/10 border border-indigo-500/20 rounded-[2rem] p-6 mb-6">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg shadow-sky-500/20">
+                        <img src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.19.1/mercadopago/logo__small.png" alt="MP" class="w-8">
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Apoie o FinanceFlow</h4>
+                        <p class="text-[10px] text-indigo-200">Ajude-nos a manter este projeto gratuito!</p>
+                    </div>
+                </div>
+                <a href="https://mpago.la/243b92B" target="_blank" class="block w-full btn-mp text-center py-3 rounded-xl font-bold text-xs shadow-lg">
+                    <i class="fas fa-heart mr-2"></i> APOIAR VIA MERCADO PAGO
+                </a>
+            </div>
+
+            <div class="glass p-6 rounded-[2.2rem] mb-6">
+                <p class="text-[10px] uppercase font-bold text-gray-500 mb-4 text-center">Registrar Transação</p>
+                <div class="grid grid-cols-1 gap-3 mb-3">
+                    <input type="text" id="t-desc" class="bg-white/5 border border-white/10 rounded-xl px-4 py-4 outline-none text-sm" placeholder="Descrição">
+                    <input type="number" id="t-val" class="bg-white/5 border border-white/10 rounded-xl px-4 py-4 outline-none text-sm" placeholder="Valor R$">
+                </div>
+                <div class="flex gap-3">
+                    <select id="t-type" class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-400">
+                        <option value="income">Entrada (+)</option>
+                        <option value="expense">Saída (-)</option>
+                    </select>
+                    <button onclick="addTransaction()" class="btn-gradient px-8 rounded-xl font-bold text-sm">Salvar</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-in" class="page max-w-3xl mx-auto px-6">
+            <h3 class="text-green-500 font-bold mb-4 uppercase text-[10px] tracking-widest text-center">Ganhos</h3>
+            <div id="list-income" class="space-y-3"></div>
+        </section>
+
+        <section id="tab-out" class="page max-w-3xl mx-auto px-6">
+            <h3 class="text-red-500 font-bold mb-4 uppercase text-[10px] tracking-widest text-center">Gastos</h3>
+            <div id="list-expense" class="space-y-3"></div>
+        </section>
+
+        <section id="tab-history" class="page max-w-3xl mx-auto px-6">
+            <h3 class="text-indigo-400 font-bold mb-4 uppercase text-[10px] tracking-widest text-center">Histórico Geral</h3>
+            <div id="list-all" class="space-y-3"></div>
+        </section>
+
+        <section id="tab-balance" class="page max-w-3xl mx-auto px-6">
+            <div class="btn-gradient p-8 rounded-[2.5rem] mb-8 text-center">
+                <p class="text-[10px] uppercase font-bold text-white/60 mb-2">Seu Saldo</p>
+                <h3 id="balance-page-val" class="text-4xl font-bold mb-6">R$ 0,00</h3>
+                <div class="progress-bar bg-white/20"><div id="bar-val" class="progress-fill bg-white"></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 text-center">
+                <div class="glass p-6 rounded-[2rem] border-green-500/20"><p class="text-[9px] font-bold text-green-500 uppercase">Total +</p><p id="total-in-page" class="text-xl font-bold">R$ 0,00</p></div>
+                <div class="glass p-6 rounded-[2rem] border-red-500/20"><p class="text-[9px] font-bold text-red-500 uppercase">Total -</p><p id="total-out-page" class="text-xl font-bold">R$ 0,00</p></div>
+            </div>
+        </section>
+
+        <section id="tab-charts" class="page max-w-3xl mx-auto px-6">
+            <div class="glass p-6 rounded-[2.5rem] mb-6"><canvas id="chartDoughnut"></canvas></div>
+            <div class="glass p-6 rounded-[2.5rem] mb-6"><canvas id="chartScale"></canvas></div>
+        </section>
+
+        <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[95%] max-w-xl glass rounded-[2rem] p-3 flex justify-between items-center z-50">
+            <button onclick="switchTab('dash')" id="nav-dash" class="nav-item active"><i class="fas fa-plus-circle"></i><span class="nav-label">Home</span></button>
+            <button onclick="switchTab('in')" id="nav-in" class="nav-item"><i class="fas fa-arrow-down text-green-500"></i><span class="nav-label">Entrada</span></button>
+            <button onclick="switchTab('out')" id="nav-out" class="nav-item"><i class="fas fa-arrow-up text-red-500"></i><span class="nav-label">Saída</span></button>
+            <button onclick="switchTab('history')" id="nav-history" class="nav-item"><i class="fas fa-history text-indigo-400"></i><span class="nav-label">Historial</span></button>
+            <button onclick="switchTab('balance')" id="nav-balance" class="nav-item"><i class="fas fa-wallet"></i><span class="nav-label">Saldo</span></button>
+            <button onclick="switchTab('charts')" id="nav-charts" class="nav-item"><i class="fas fa-chart-bar"></i><span class="nav-label">Dados</span></button>
+        </nav>
+    </div>
+
+    <div id="modal-settings" class="fixed inset-0 bg-black/95 hidden z-[110] items-center justify-center p-6">
+        <div class="glass w-full max-w-sm rounded-[2.5rem] p-8">
+            <div class="flex justify-between items-center mb-6"><h3 class="font-bold">Ajustes</h3><button onclick="closeSettings()"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-4">
+                <button onclick="toggleCalc(); closeSettings();" class="w-full p-4 glass rounded-2xl flex items-center gap-3"><i class="fas fa-calculator text-indigo-400"></i> Calculadora</button>
+                <button onclick="registerFingerprint()" class="w-full p-4 glass rounded-2xl flex items-center gap-3"><i class="fas fa-fingerprint text-green-500"></i> Biometria</button>
+                <button onclick="logout()" class="w-full p-4 bg-red-500/10 text-red-500 rounded-2xl">Sair da Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeUser = null; let isLogin = true; let calcExpr = ""; let doughnutChart, scaleChart;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active-page');
+            document.getElementById('nav-' + tab).classList.add('active');
+            if(tab === 'charts') initCharts();
+        }
+
+        function addTransaction() {
+            const d = document.getElementById('t-desc').value;
+            const v = parseFloat(document.getElementById('t-val').value);
+            const t = document.getElementById('t-type').value;
+            if(!d || isNaN(v)) return;
+            const now = new Date();
+            const ts = now.toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + ' - ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+            const db = JSON.parse(localStorage.getItem('ff_users'));
+            db[activeUser].history.push({id:Date.now(), desc:d, val:v, type:t, date:ts});
+            localStorage.setItem('ff_users', JSON.stringify(db));
+            document.getElementById('t-desc').value = ''; document.getElementById('t-val').value = '';
+            updateUI();
+        }
+
+        function updateUI() {
+            const db = JSON.parse(localStorage.getItem('ff_users'));
+            if(!db || !activeUser) return;
+            const history = db[activeUser].history;
+            let inc = 0, exp = 0;
+            const listAll = document.getElementById('list-all'), listIn = document.getElementById('list-income'), listOut = document.getElementById('list-expense');
+            listAll.innerHTML = ''; listIn.innerHTML = ''; listOut.innerHTML = '';
+            
+            history.slice().reverse().forEach(t => {
+                const itemHtml = `<div class="glass p-4 rounded-2xl flex justify-between items-center border-l-4 ${t.type === 'income' ? 'border-green-500' : 'border-red-500'}">
+                    <div><p class="text-xs font-bold text-white">${t.desc}</p><p class="text-[9px] text-gray-500">${t.date}</p></div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold ${t.type === 'income' ? 'text-green-400' : 'text-red-400'}">R$ ${t.val.toFixed(2)}</span>
+                        <button onclick="remove(${t.id})" class="text-gray-800"><i class="fas fa-trash text-[10px]"></i></button>
+                    </div>
+                </div>`;
+                listAll.innerHTML += itemHtml;
+                if(t.type === 'income') { inc += t.val; listIn.innerHTML += itemHtml; }
+                else { exp += t.val; listOut.innerHTML += itemHtml; }
+            });
+
+            const net = inc - exp;
+            document.getElementById('balance-page-val').innerText = net.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+            document.getElementById('total-in-page').innerText = inc.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+            document.getElementById('total-out-page').innerText = exp.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+            if(inc > 0) document.getElementById('bar-val').style.width = Math.max(0, Math.min(100, (net/inc*100))) + '%';
+        }
+
+        function initCharts() {
+            const db = JSON.parse(localStorage.getItem('ff_users'))[activeUser];
+            let inc = 0, exp = 0;
+            db.history.forEach(t => { if(t.type === 'income') inc += t.val; else exp += t.val; });
+            const ctxD = document.getElementById('chartDoughnut').getContext('2d');
+            if(doughnutChart) doughnutChart.destroy();
+            doughnutChart = new Chart(ctxD, { type:'doughnut', data:{ labels:['Entradas','Saídas'], datasets:[{data:[inc,exp], backgroundColor:['#22c55e','#ef4444'], borderWidth:0}] }, options:{ plugins:{ legend:{ labels:{color:'#94a3b8'} } } } });
+            const ctxS = document.getElementById('chartScale').getContext('2d');
+            if(scaleChart) scaleChart.destroy();
+            scaleChart = new Chart(ctxS, { type:'bar', data:{ labels:['Volume'], datasets:[{ label:'Entradas', data:[inc], backgroundColor:'#22c55e', borderRadius:10 }, { label:'Saídas', data:[exp], backgroundColor:'#ef4444', borderRadius:10 }] }, options:{ scales:{ y:{ beginAtZero:true, ticks:{color:'#475569'}, grid:{color:'rgba(255,255,255,0.05)'} }, x:{ ticks:{color:'#475569'}, grid:{display:false} } }, plugins:{ legend:{ display:false } } } });
+        }
+
+        function remove(id) { const db = JSON.parse(localStorage.getItem('ff_users')); db[activeUser].history = db[activeUser].history.filter(x => x.id !== id); localStorage.setItem('ff_users', JSON.stringify(db)); updateUI(); }
+        function toggleCalc() { document.getElementById('calc-container').classList.toggle('hidden'); }
+        function calcIn(v) { calcExpr += v; updateC(); }
+        function calcClear() { calcExpr = ""; updateC(); }
+        function calcDel() { calcExpr = calcExpr.slice(0,-1); updateC(); }
+        function calcRes() { try { calcExpr = eval(calcExpr).toString(); updateC(); } catch { calcExpr = "Erro"; updateC(); calcExpr=""; } }
+        function updateC() { document.getElementById('calc-display').innerText = calcExpr || "0"; }
+        function openSettings() { document.getElementById('modal-settings').style.display='flex'; }
+        function closeSettings() { document.getElementById('modal-settings').style.display='none'; }
+        function logout() { location.reload(); }
+        function toggleMode() { isLogin = !isLogin; document.getElementById('auth-title').innerText = isLogin ? 'Bem-vindo' : 'Cadastro'; }
+        function startApp(u) { activeUser = u; document.getElementById('user-logged').innerText = u; document.getElementById('auth-screen').style.display='none'; document.getElementById('app-screen').classList.remove('hidden'); checkBioStatus(); updateUI(); }
+        document.getElementById('form-auth').onsubmit = (e) => { e.preventDefault(); const u = document.getElementById('user-input').value.trim().toLowerCase(); const p = document.getElementById('pass-input').value; const db = JSON.parse(localStorage.getItem('ff_users')) || {}; if(isLogin) { if(db[u] && db[u].password === p) startApp(u); else alert("Erro"); } else { db[u] = {password:p, history:[], fingerprint:null}; localStorage.setItem('ff_users', JSON.stringify(db)); toggleMode(); } };
+        function checkBioStatus() { const db = JSON.parse(localStorage.getItem('ff_users')); const b = db[activeUser]?.fingerprint ? "ATIVA" : "NÃO"; const el = document.getElementById('bio-status'); el.innerText = "BIO: " + b; el.className = db[activeUser]?.fingerprint ? "text-green-500 font-bold" : "text-red-500 font-bold"; }
+        function registerFingerprint() { const db = JSON.parse(localStorage.getItem('ff_users')); const id = "BIO-"+Math.random(); db[activeUser].fingerprint = id; localStorage.setItem('ff_users', JSON.stringify(db)); localStorage.setItem('trusted_device_bio', id); localStorage.setItem('last_user_bio', activeUser); checkBioStatus(); alert("Biometria Configurada!"); }
+        function tryBiometricLogin() { const t = localStorage.getItem('trusted_device_bio'); const l = localStorage.getItem('last_user_bio'); const db = JSON.parse(localStorage.getItem('ff_users')) || {}; if(t && l && db[l]?.fingerprint === t) startApp(l); }
+    </script>
+</body>
+</html>
